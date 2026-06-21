@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>InkWell | Blog Platform</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+</head>
+<body>
+
+  <!-- AUTH SCREEN -->
+  <div class="auth-screen" id="authScreen">
+    <div class="auth-card">
+      <div class="auth-brand"><i class="fas fa-feather-alt"></i> InkWell</div>
+      <p class="auth-tagline">Where ideas come to life</p>
+      <div class="auth-tabs">
+        <button class="tab-btn active" onclick="switchTab('login')">Sign In</button>
+        <button class="tab-btn" onclick="switchTab('register')">Sign Up</button>
+      </div>
+      <div id="authMsg" class="auth-msg hidden"></div>
+      <form class="auth-form" id="loginForm">
+        <div class="input-group"><i class="fas fa-envelope"></i><input type="email" id="loginEmail" placeholder="Email" required /></div>
+        <div class="input-group"><i class="fas fa-lock"></i><input type="password" id="loginPassword" placeholder="Password" required /></div>
+        <button type="submit" class="auth-btn">Sign In <i class="fas fa-arrow-right"></i></button>
+      </form>
+      <form class="auth-form hidden" id="registerForm">
+        <div class="input-group"><i class="fas fa-user"></i><input type="text" id="regName" placeholder="Full Name" required /></div>
+        <div class="input-group"><i class="fas fa-envelope"></i><input type="email" id="regEmail" placeholder="Email" required /></div>
+        <div class="input-group"><i class="fas fa-lock"></i><input type="password" id="regPassword" placeholder="Password (min 6 chars)" required /></div>
+        <button type="submit" class="auth-btn">Create Account <i class="fas fa-arrow-right"></i></button>
+      </form>
+      <p class="auth-footer">Built by Noshith Manikanta Gowd · Thiranex Intern 2026</p>
+    </div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div class="app hidden" id="appScreen">
+    <nav class="navbar">
+      <div class="nav-brand" onclick="showPage('feed')"><i class="fas fa-feather-alt"></i> InkWell</div>
+      <div class="search-bar">
+        <i class="fas fa-search"></i>
+        <input type="text" id="searchInput" placeholder="Search posts..." oninput="filterPosts()" />
+      </div>
+      <div class="nav-right">
+        <button class="nav-btn" onclick="showPage('feed')"><i class="fas fa-home"></i></button>
+        <button class="nav-btn" onclick="showPage('myposts')"><i class="fas fa-bookmark"></i></button>
+        <button class="btn-write" onclick="openPostEditor()"><i class="fas fa-pen"></i> Write</button>
+        <div class="user-avatar" id="navAvatar" onclick="showPage('profile')">N</div>
+        <button class="logout-btn" onclick="logout()"><i class="fas fa-sign-out-alt"></i></button>
+      </div>
+    </nav>
+
+    <!-- FEED PAGE -->
+    <div class="page" id="feedPage">
+      <div class="container">
+        <div class="feed-header">
+          <h1>Latest Stories</h1>
+          <div class="tag-filters" id="tagFilters"></div>
+        </div>
+        <div class="posts-list" id="postsList">
+          <div class="loading"><i class="fas fa-circle-notch fa-spin"></i> Loading posts...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SINGLE POST PAGE -->
+    <div class="page hidden" id="postPage">
+      <div class="container narrow">
+        <button class="back-btn" onclick="showPage('feed')"><i class="fas fa-arrow-left"></i> Back to feed</button>
+        <div id="postDetail"></div>
+      </div>
+    </div>
+
+    <!-- MY POSTS PAGE -->
+    <div class="page hidden" id="myPostsPage">
+      <div class="container">
+        <h1 class="page-title">My Posts</h1>
+        <div class="posts-list" id="myPostsList"></div>
+      </div>
+    </div>
+
+    <!-- PROFILE PAGE -->
+    <div class="page hidden" id="profilePage">
+      <div class="container narrow">
+        <h1 class="page-title">My Profile</h1>
+        <div class="profile-card">
+          <div class="profile-avatar-large" id="profileAvatar">N</div>
+          <div class="form-group"><label>Name</label><input type="text" id="profileName" /></div>
+          <div class="form-group"><label>Email</label><input type="email" id="profileEmail" disabled /></div>
+          <div class="form-group"><label>Bio</label><textarea id="profileBio" rows="3" placeholder="Tell us about yourself..."></textarea></div>
+          <button class="btn-primary" onclick="updateProfile()"><i class="fas fa-save"></i> Save Changes</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- POST EDITOR MODAL -->
+  <div class="modal-overlay hidden" id="postModal">
+    <div class="modal modal-large">
+      <div class="modal-header">
+        <h2 id="postModalTitle">Write a New Post</h2>
+        <button class="modal-close" onclick="closePostEditor()"><i class="fas fa-times"></i></button>
+      </div>
+      <form id="postForm">
+        <input type="hidden" id="postId" />
+        <div class="form-group">
+          <input type="text" id="postTitle" class="title-input" placeholder="Your post title..." required />
+        </div>
+        <div class="form-group">
+          <input type="text" id="postCoverImage" placeholder="Cover image URL (optional)" />
+        </div>
+        <div class="form-group">
+          <textarea id="postContent" rows="12" placeholder="Tell your story..." required></textarea>
+        </div>
+        <div class="form-group">
+          <input type="text" id="postTags" placeholder="Tags (comma separated, e.g. tech, life, coding)" />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-cancel" onclick="closePostEditor()">Cancel</button>
+          <button type="submit" class="btn-save"><i class="fas fa-paper-plane"></i> Publish</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast hidden" id="toast"></div>
+  <script src="js/main.js"></script>
+</body>
+</html>
